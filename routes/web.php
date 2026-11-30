@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\FavoriteListingController;
+use App\Http\Controllers\Web\HealthController;
 use App\Http\Controllers\Web\ListingController;
 use App\Http\Controllers\Web\ModerationRecordController;
 use App\Http\Controllers\Web\NotificationController;
@@ -15,9 +16,7 @@ use App\Http\Controllers\Web\ViewingRequestController;
 use Illuminate\Support\Facades\Route;
 
 // Головна сторінка Laravel
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::view('/', 'home')->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -40,12 +39,8 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 // Перевірка стану застосунку
-Route::get('/health', function () {
-    return response()->json([
-        'status' => 'OK',
-        'timestamp' => now(),
-    ]);
-})->name('health');
+Route::get('/health', [HealthController::class, 'index'])
+    ->name('health');
 
 // Маршрути системи продажу нерухомості
 Route::prefix('properties')->name('properties.')->group(function () {
@@ -114,39 +109,19 @@ Route::middleware('auth')
     });
 
 // Маршрути для оголошень нерухомості
-Route::prefix('listings')->name('listings.')->group(function () {
+Route::group(['where' => ['id' => '[0-9]+']], function () {
+
+    // Захищені операції
+    Route::middleware('auth')->group(function () {
+        Route::resource('listings', ListingController::class)
+            ->parameters(['listings' => 'id'])
+            ->only(['create', 'store', 'edit', 'update', 'destroy']);
+    });
 
     // Публічний перегляд оголошень
-    Route::get('/', [ListingController::class, 'index'])
-        ->name('index');
-
-    Route::get('/create', [ListingController::class, 'create'])
-        ->middleware('auth')
-        ->name('create');
-
-    Route::get('/{id}/edit', [ListingController::class, 'edit'])
-        ->middleware('auth')
-        ->name('edit');
-
-    Route::get('/{id}', [ListingController::class, 'show'])
-        ->whereNumber('id')
-        ->name('show');
-
-    // Створення, редагування та видалення
-    // лише для автентифікованих користувачів
-    Route::middleware('auth')->group(function () {
-
-        Route::post('/', [ListingController::class, 'store'])
-            ->name('store');
-
-        Route::put('/{id}', [ListingController::class, 'update'])
-            ->whereNumber('id')
-            ->name('update');
-
-        Route::delete('/{id}', [ListingController::class, 'destroy'])
-            ->whereNumber('id')
-            ->name('destroy');
-    });
+    Route::resource('listings', ListingController::class)
+        ->parameters(['listings' => 'id'])
+        ->only(['index', 'show']);
 });
 
 // Маршрути для заявок на перегляд нерухомості

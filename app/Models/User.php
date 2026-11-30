@@ -44,12 +44,9 @@ class User extends Authenticatable
     // Зв'язок M:M із вибраними оголошеннями
     public function favoriteListings(): BelongsToMany
     {
-        return $this->belongsToMany(
-            Listing::class,
-            'favorites',
-            'user_id',
-            'listing_id'
-        )->withPivot('note')->withTimestamps();
+        return $this->belongsToMany(Listing::class, 'favorites', 'user_id', 'listing_id')
+            ->withPivot('note')
+            ->withTimestamps();
     }
 
     // Користувач може подавати багато заявок

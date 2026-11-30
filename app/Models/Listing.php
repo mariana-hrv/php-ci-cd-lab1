@@ -66,12 +66,9 @@ class Listing extends Model
     // Зв'язок M:M між оголошеннями та користувачами
     public function favoritedBy(): BelongsToMany
     {
-        return $this->belongsToMany(
-            User::class,
-            'favorites',
-            'listing_id',
-            'user_id'
-        )->withPivot('note')->withTimestamps();
+        return $this->belongsToMany(User::class, 'favorites', 'listing_id', 'user_id')
+            ->withPivot('note')
+            ->withTimestamps();
     }
 
     // Оголошення має багато заявок на перегляд
