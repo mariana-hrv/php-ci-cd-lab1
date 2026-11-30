@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\CreateListingData;
 use App\Models\Listing;
 
 class ListingService
 {
-    public function create(array $data, int $sellerId): Listing
+    public function create(CreateListingData $data): Listing
     {
-        $listing = Listing::create([
-            ...$data,
-            'seller_id' => $sellerId,
-        ]);
+        $listing = Listing::create($data->toArray());
 
         return $listing->refresh();
     }

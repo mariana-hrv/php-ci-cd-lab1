@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\DTOs\CreateListingData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreListingRequest;
 use App\Http\Requests\UpdateListingRequest;
@@ -78,10 +79,11 @@ class ListingController extends Controller
     public function store(StoreListingRequest $request): JsonResponse|RedirectResponse
     {
         $listing = $this->listingService->create(
-            $request->validated(),
-            $request->user()->id
+            CreateListingData::fromArray(
+                $request->validated(),
+                $request->user()->id,
+            )
         );
-
         if (! $request->expectsJson()) {
             return redirect()
                 ->route('listings.index')

@@ -13,7 +13,7 @@ use App\Http\Controllers\Api\V1\UserApiController;
 use App\Http\Controllers\Api\V1\ViewingRequestApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->name('api.v1.')->group(function () {
 
     // Автентифікація
     Route::middleware('throttle:10,1')->group(function () {
@@ -22,8 +22,8 @@ Route::prefix('v1')->group(function () {
     });
 
     // Публічні маршрути оголошень
-    Route::get('/listings', [ListingApiController::class, 'index']);
-    Route::get('/listings/{listing}', [ListingApiController::class, 'show']);
+    Route::apiResource('listings', ListingApiController::class)
+        ->only(['index', 'show']);
 
     // Публічні маршрути нерухомості
     Route::get('/properties', [PropertyApiController::class, 'index']);
@@ -71,9 +71,8 @@ Route::prefix('v1')->group(function () {
         Route::delete('/profile', [UserApiController::class, 'destroy']);
 
         // Оголошення
-        Route::post('/listings', [ListingApiController::class, 'store']);
-        Route::put('/listings/{listing}', [ListingApiController::class, 'update']);
-        Route::delete('/listings/{listing}', [ListingApiController::class, 'destroy']);
+        Route::apiResource('listings', ListingApiController::class)
+            ->only(['store', 'update', 'destroy']);
 
         // Нерухомість
         Route::post('/properties', [PropertyApiController::class, 'store']);
